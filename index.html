@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="description" content="Education Express - student and teacher attendance" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>Education Express - Attendance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="lib/qrcode.min.js"></script>
+  <script src="lib/html5-qrcode.min.js"></script>
+</head>
+<body>
+  <div class="bg"></div>
+
+  <header class="topbar" id="topbar">
+    <button class="icon-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+    </button>
+    <h1 class="topbar-title" id="topbarTitle">Home</h1>
+  </header>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" aria-label="Main menu" aria-hidden="true">
+    <div class="drawer-head">
+      <img src="assets/logo.png" alt="Education Express" />
+    </div>
+    <nav class="menu">
+      <a href="#home" data-view="home">
+        <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Home
+      </a>
+      <a href="#scan" data-view="scan">
+        <svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>Scan
+      </a>
+      <a href="#new" data-view="new">
+        <svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-4 3-6 7-6M18 14v6M15 17h6"/></svg>New Account
+      </a>
+      <a href="#students" data-view="students">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c0-1.700 1.300-2.500 3-2.500s3 .8 3 2.500M15 10h3M15 14h3"/></svg>Students
+      </a>
+      <a href="#teachers" data-view="teachers">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.500V16c0 1.200 2.200 2.500 5 2.500s5-1.300 5-2.500v-4.500"/></svg>Teachers
+      </a>
+      <a href="#report" data-view="report">
+        <svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Report
+      </a>
+    </nav>
+  </aside>
+
+  <main class="container">
+    <section id="home" class="view">
+      <img class="hero-logo" src="assets/logo.png" alt="Education Express" />
+      <p class="hero-hint">Tap the menu to begin</p>
+    </section>
+
+    <section id="scan" class="view">
+      <div class="card scan-card">
+        <div id="reader" class="reader"><p class="reader-idle">Camera is off</p></div>
+        <div class="btn-row">
+          <button id="startScanBtn" type="button" class="btn">Start scanning</button>
+          <button id="stopScanBtn" type="button" class="btn btn-ghost" hidden>Stop scanning</button>
+        </div>
+      </div>
+      <p id="scanResult" class="notice">Hold the student's QR code in front of the camera.</p>
+    </section>
+
+    <section id="new" class="view">
+      <form id="studentForm" class="card">
+        <label class="field"><span>Student ID</span>
+          <input type="text" id="stId" placeholder="e.g. EE-101" autocomplete="off" required /></label>
+        <label class="field"><span>Full name</span>
+          <input type="text" id="stName" placeholder="Student name" autocomplete="off" required /></label>
+        <label class="field"><span>Batch / class</span>
+          <input type="text" id="stBatch" placeholder="e.g. Class 9 - A" autocomplete="off" required /></label>
+        <label class="field"><span>Photo (optional)</span>
+          <input type="file" id="stPhoto" accept="image/*" /></label>
+        <button type="submit" class="btn btn-block">Save and generate QR</button>
+      </form>
+    </section>
+
+    <section id="students" class="view">
+      <div class="view-actions">
+        <span class="count" id="studentCount">0 students</span>
+        <button id="printCardsBtn" type="button" class="btn btn-sm">Print all ID cards</button>
+      </div>
+      <div id="studentList" class="grid"></div>
+    </section>
+
+    <section id="teachers" class="view">
+      <form id="teacherForm" class="card row">
+        <input type="text" id="teacherName" placeholder="Teacher name" autocomplete="off" required />
+        <button type="submit" class="btn">Mark present</button>
+      </form>
+      <ul id="teacherLog" class="list"></ul>
+    </section>
+
+    <section id="report" class="view">
+      <div class="stats">
+        <div class="stat"><b id="statStudents">0</b><small>Total students</small></div>
+        <div class="stat"><b id="statPresent">0</b><small>Present today</small></div>
+        <div class="stat"><b id="statTeachers">0</b><small>Teachers today</small></div>
+      </div>
+      <div class="view-actions">
+        <div class="seg">
+          <button type="button" class="seg-btn active" data-filter="today">Today</button>
+          <button type="button" class="seg-btn" data-filter="all">All days</button>
+        </div>
+        <button id="exportCsvBtn" type="button" class="btn btn-sm">Download CSV</button>
+      </div>
+      <ul id="attendanceLog" class="list"></ul>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
