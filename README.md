@@ -1,0 +1,3 @@
+# Attendance-register
+
+Initial repository setup for Zip2Git.
